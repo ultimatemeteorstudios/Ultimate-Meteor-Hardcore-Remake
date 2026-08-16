@@ -1,0 +1,1196 @@
+<!DOCTYPE html>
+<html lang="tr"><head>
+<meta http-equiv="content-type" content="text/html; charset=UTF-8">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>ULTIMATE METEOR — HARDCORE ENGINE EDITION</title>
+<style>
+    * {
+        box-sizing: border-box;
+        -webkit-tap-highlight-color: transparent;
+        user-select: none;
+    }
+    html, body {
+        margin: 0;
+        padding: 0;
+        overflow: hidden;
+        background: #000;
+        touch-action: manipulation;
+        font-family: 'Arial', sans-serif;
+        width: 100%;
+        height: 100%;
+    }
+    #gameCanvas {
+        display: block;
+        background: #000;
+        position: absolute;
+        top: 0;
+        left: 0;
+    }
+    #menu {
+        position: absolute;
+        top: 0; left: 0;
+        width: 100%; height: 100%;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        background: radial-gradient(ellipse at center, rgba(10,25,60,0.92) 0%, rgba(0,0,0,0.97) 100%);
+        z-index: 100;
+        color: white;
+        text-align: center;
+    }
+    .menu-title {
+        font-size: 2.6rem;
+        margin-bottom: 0.25rem;
+        letter-spacing: 2px;
+        background: linear-gradient(180deg, #aaddff, #3399ff 60%, #0055cc);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+        filter: drop-shadow(0 0 14px rgba(60,150,255,0.65));
+        font-weight: 800;
+    }
+    .menu-subtitle {
+        font-size: 0.85rem;
+        color: #6fa8dc;
+        letter-spacing: 4px;
+        margin-bottom: 1.6rem;
+        opacity: 0.85;
+    }
+    .high-score {
+        font-size: 0.95rem;
+        color: #ffd166;
+        margin-bottom: 1rem;
+        text-shadow: 0 0 8px rgba(255,180,50,0.5);
+    }
+    .btn {
+        background: linear-gradient(to bottom, #1a7bff, #0044cc);
+        color: white;
+        border: none;
+        border-bottom: 3px solid #002d8a;
+        padding: 1rem 2rem;
+        margin: 0.6rem;
+        border-radius: 50px;
+        font-size: 1.1rem;
+        min-width: 220px;
+        cursor: pointer;
+        box-shadow: 0 4px 18px rgba(0,90,255,0.45);
+        transition: transform 0.08s ease;
+        font-weight: bold;
+        letter-spacing: 1px;
+    }
+    .btn:active { transform: scale(0.96); }
+    #controls {
+        position: absolute;
+        bottom: 2rem;
+        width: 100%;
+        display: flex;
+        justify-content: center;
+        gap: 2rem;
+        z-index: 60;
+    }
+    .control-btn {
+        background: rgba(255, 255, 255, 0.12);
+        border: 1px solid rgba(120,180,255,0.4);
+        color: white;
+        width: 4.2rem;
+        height: 4.2rem;
+        border-radius: 50%;
+        font-size: 1.5rem;
+        backdrop-filter: blur(2px);
+    }
+    #shootBtn {
+        background: rgba(255, 60, 60, 0.28);
+        border: 1px solid rgba(255,120,120,0.5);
+    }
+    #pauseBtn {
+        position: absolute;
+        top: 1rem;
+        right: 1rem;
+        background: rgba(0, 102, 255, 0.7);
+        color: white;
+        border: none;
+        width: 3rem;
+        height: 3rem;
+        border-radius: 50%;
+        font-size: 1.2rem;
+        z-index: 50;
+        display: none;
+    }
+    #gameInfo {
+        position: absolute;
+        top: 1rem;
+        left: 1rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+        color: white;
+        font-size: 1.15rem;
+        z-index: 50;
+    }
+    #lives, #scoreDisplay {
+        background: rgba(0, 0, 0, 0.45);
+        padding: 0.45rem 0.9rem;
+        border-radius: 10px;
+        border: 1px solid #3391ff;
+        backdrop-filter: blur(3px);
+    }
+    .diff-btn {
+        background: rgba(255,255,255,0.08);
+        padding: 0.7rem 1.3rem;
+        margin: 0.4rem;
+        border-radius: 20px;
+        color: white;
+        border: 1px solid transparent;
+        font-weight: 600;
+    }
+    .diff-btn.active {
+        background: #0066ff;
+        border: 1px solid #8ec8ff;
+        box-shadow: 0 0 12px rgba(0,120,255,0.7);
+    }
+    #difficulty-container { display: flex; margin: 1rem 0; }
+    #language-btn {
+        background: transparent;
+        border: 2px solid #44AAFF;
+        color: #44AAFF;
+        margin-top: 0.6rem;
+        box-shadow: none;
+    }
+
+    /* --- Ayarlar --- */
+    #settingsBtn {
+        position: absolute;
+        top: 1rem;
+        right: 1rem;
+        width: 2.8rem;
+        height: 2.8rem;
+        border-radius: 50%;
+        border: 1px solid rgba(120,180,255,0.5);
+        background: rgba(255,255,255,0.08);
+        color: white;
+        font-size: 1.3rem;
+        cursor: pointer;
+        z-index: 110;
+    }
+    #settingsPanel {
+        display: none;
+        position: absolute;
+        top: 4.4rem;
+        right: 1rem;
+        background: rgba(8,12,25,0.95);
+        border: 1px solid rgba(120,180,255,0.4);
+        border-radius: 14px;
+        padding: 1rem 1.2rem;
+        z-index: 110;
+        min-width: 15rem;
+        text-align: left;
+        box-shadow: 0 6px 24px rgba(0,0,0,0.5);
+    }
+    #settingsPanel.open { display: block; }
+    .settings-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.8rem;
+        margin: 0.6rem 0;
+        font-size: 0.85rem;
+        color: #dce9ff;
+    }
+    .mini-btn {
+        background: #0066ff;
+        color: white;
+        border: none;
+        border-radius: 20px;
+        padding: 0.35rem 0.8rem;
+        font-size: 0.75rem;
+        cursor: pointer;
+        white-space: nowrap;
+    }
+    #volumeSlider { width: 7rem; }
+    #versionTag {
+        position: fixed;
+        bottom: 0.4rem;
+        right: 0.6rem;
+        font-size: 0.68rem;
+        color: rgba(255,255,255,0.35);
+        z-index: 45;
+        pointer-events: none;
+        letter-spacing: 0.5px;
+    }
+
+    /* --- Duraklatma menüsü --- */
+    #pauseMenu {
+        display: none;
+        position: absolute;
+        top: 0; left: 0;
+        width: 100%; height: 100%;
+        background: rgba(0,0,0,0.75);
+        z-index: 90;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        color: white;
+        text-align: center;
+    }
+    #pauseMenu.open { display: flex; }
+    #pauseMenu h2 {
+        font-size: 1.8rem;
+        color: #44AAFF;
+        text-shadow: 0 0 10px #0066FF;
+        margin-bottom: 1.5rem;
+        letter-spacing: 2px;
+    }
+
+    /* --- Motor bulunamadı ekranı --- */
+    #engineMissingOverlay {
+        display: none;
+        position: absolute;
+        top: 0; left: 0;
+        width: 100%; height: 100%;
+        background: rgba(5,5,10,0.97);
+        z-index: 500;
+        color: #ff6b6b;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        text-align: center;
+        padding: 2rem;
+    }
+    #engineMissingOverlay h2 {
+        font-size: 1.4rem;
+        max-width: 26rem;
+        line-height: 1.6;
+        margin-bottom: 1.5rem;
+        color: #ff8080;
+        text-shadow: 0 0 10px rgba(255,60,60,0.4);
+    }
+    #loadEngineBtn {
+        background: linear-gradient(to bottom, #ff4d4d, #b30000);
+        color: white;
+        border: none;
+        border-bottom: 3px solid #7a0000;
+        padding: 1rem 2.2rem;
+        border-radius: 50px;
+        font-size: 1.05rem;
+        cursor: pointer;
+        font-weight: bold;
+        letter-spacing: 1px;
+    }
+    #engineFileInput { display: none; }
+
+    /* --- Hesap --- */
+    #accountBtn {
+        position: absolute;
+        top: 1rem;
+        left: 1rem;
+        width: 2.8rem;
+        height: 2.8rem;
+        border-radius: 50%;
+        border: 1px solid rgba(120,180,255,0.5);
+        background: rgba(255,255,255,0.08);
+        color: white;
+        cursor: pointer;
+        z-index: 110;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0;
+    }
+    #accountBtn svg { width: 1.4rem; height: 1.4rem; }
+    #accountBtn.logged-in {
+        border-color: #35d07f;
+        box-shadow: 0 0 10px rgba(53,208,127,0.6);
+    }
+    #accountBtn .account-dot {
+        position: absolute;
+        top: 0.1rem;
+        right: 0.1rem;
+        width: 0.55rem;
+        height: 0.55rem;
+        border-radius: 50%;
+        background: #ff4d4d;
+        border: 1.5px solid #0a0f1e;
+        display: none;
+    }
+    #accountBtn.logged-in .account-dot {
+        display: block;
+        background: #35d07f;
+    }
+    #accountModal {
+        display: none;
+        position: absolute;
+        top: 0; left: 0;
+        width: 100%; height: 100%;
+        background: rgba(0,0,0,0.75);
+        z-index: 200;
+        align-items: center;
+        justify-content: center;
+    }
+    #accountModal.open { display: flex; }
+    .account-panel {
+        position: relative;
+        background: rgba(8,12,25,0.97);
+        border: 1px solid rgba(120,180,255,0.4);
+        border-radius: 16px;
+        padding: 1.6rem 1.6rem 1.4rem;
+        width: 20rem;
+        max-width: 88vw;
+        color: white;
+        text-align: left;
+        box-shadow: 0 8px 30px rgba(0,0,0,0.6);
+    }
+    .account-panel h3 {
+        margin: 0 0 0.8rem;
+        color: #44AAFF;
+        letter-spacing: 1px;
+        text-shadow: 0 0 10px rgba(0,120,255,0.5);
+    }
+    .account-panel p {
+        font-size: 0.85rem;
+        color: #cfe0ff;
+        line-height: 1.4;
+        margin: 0 0 0.8rem;
+    }
+    #accountCloseBtn {
+        position: absolute;
+        top: 0.7rem;
+        right: 0.7rem;
+        background: transparent;
+        border: none;
+        color: #9fc3ff;
+        font-size: 1.1rem;
+        cursor: pointer;
+        padding: 0.2rem 0.5rem;
+    }
+    #accountEmailInput {
+        width: 100%;
+        padding: 0.7rem 0.8rem;
+        border-radius: 10px;
+        border: 1px solid rgba(120,180,255,0.4);
+        background: rgba(255,255,255,0.06);
+        color: white;
+        font-size: 0.95rem;
+        margin-bottom: 0.8rem;
+    }
+    #accountEmailInput::placeholder { color: rgba(255,255,255,0.4); }
+    #accountModal .btn {
+        width: 100%;
+        min-width: 0;
+        margin: 0;
+        font-size: 0.95rem;
+        padding: 0.8rem 1rem;
+    }
+    #accountMsg {
+        margin-top: 0.7rem;
+        font-size: 0.8rem;
+        min-height: 1rem;
+        line-height: 1.4;
+    }
+    #accountMsg.error { color: #ff6b6b; }
+    #accountMsg.success { color: #35d07f; }
+    #accountEmailDisplay {
+        color: #44AAFF;
+        word-break: break-all;
+    }
+    #accountLogoutBtn {
+        background: linear-gradient(to bottom, #ff4d4d, #b30000) !important;
+        border-bottom: 3px solid #7a0000 !important;
+    }
+</style>
+</head>
+<body>
+    <canvas id="gameCanvas" width="1461" height="947"></canvas>
+
+    <button id="pauseBtn">⏸</button>
+
+    <button id="accountBtn" title="Hesap">
+        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="12" cy="8" r="3.6" stroke="currentColor" stroke-width="1.8"/>
+            <path d="M4.5 19.2c1.4-3.2 4.3-5 7.5-5s6.1 1.8 7.5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>
+        <span class="account-dot"></span>
+    </button>
+
+    <div id="accountModal">
+        <div class="account-panel">
+            <button id="accountCloseBtn" title="Kapat">✕</button>
+
+            <div id="accountLoggedOutView">
+                <h3>HESABA GİRİŞ</h3>
+                <p>E-posta adresini gir, sana bir giriş bağlantısı gönderelim.</p>
+                <input type="email" id="accountEmailInput" placeholder="ornek@eposta.com" autocomplete="email">
+                <button class="btn" id="accountSendBtn">Giriş Bağlantısı Gönder</button>
+                <div id="accountMsg"></div>
+            </div>
+
+            <div id="accountLoggedInView" style="display:none">
+                <h3>HESABIM</h3>
+                <p>Giriş yapıldı:</p>
+                <p id="accountEmailDisplay"></p>
+                <button class="btn" id="accountLogoutBtn">Çıkış Yap</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="gameInfo">
+        <div id="lives">Lives: ❤️❤️❤️</div>
+        <div id="scoreDisplay">Score: 0</div>
+    </div>
+
+    <div id="menu">
+        <button id="settingsBtn" title="Ayarlar">⚙️</button>
+        <div id="settingsPanel">
+            <div class="settings-row">
+                <span id="graphicsLabel">Grafik Tipi: Remastered</span>
+                <button class="mini-btn" id="graphicsToggle">Değiştir</button>
+            </div>
+            <div class="settings-row">
+                <span id="particlesLabel">Partikül Efektleri: Açık</span>
+                <button class="mini-btn" id="particlesToggle">Değiştir</button>
+            </div>
+            <div class="settings-row">
+                <span id="volumeLabel">Ses: 70%</span>
+                <input type="range" id="volumeSlider" min="0" max="100" value="70">
+            </div>
+            <div class="settings-row">
+                <span id="fontLabel">Yazı Tipi: Varsayılan</span>
+                <button class="mini-btn" id="fontToggle">Yükle</button>
+            </div>
+            <input type="file" id="fontFileInput" accept=".ttf,.otf,.woff,.woff2,.ttc" style="display:none">
+        </div>
+        <h1 class="menu-title">ULTIMATE METEOR</h1>
+        <div class="menu-subtitle">HARDCORE ENGINE EDITION</div>
+        <div class="high-score" id="highScoreLine">High Score: 30</div>
+
+        <div id="difficulty-container">
+            <button class="diff-btn active" id="easyBtn">EASY</button>
+            <button class="diff-btn" id="normalBtn">NORMAL</button>
+            <button class="diff-btn" id="hardBtn">HARD</button>
+        </div>
+
+        <button class="btn" id="startBtn">START GAME</button>
+        <button class="btn" id="language-btn">LANGUAGE: ENGLISH</button>
+    </div>
+
+    <div id="controls">
+        <button class="control-btn" id="leftBtn">←</button>
+        <button class="control-btn" id="shootBtn">🔴</button>
+        <button class="control-btn" id="rightBtn">→</button>
+    </div>
+
+    <div id="pauseMenu">
+        <h2 id="pauseTitle">DURAKLATILDI</h2>
+        <button class="btn" id="resumeBtn">DEVAM ET</button>
+        <button class="btn" id="mainMenuBtn">ANA MENÜYE DÖN</button>
+    </div>
+
+    <div id="versionTag">v0.3 Hardcore Remake</div>
+
+    <!-- Motor yüklenemezse gösterilecek ekran -->
+    <div id="engineMissingOverlay">
+        <h2>Üzgünüm ama motor bulunamadı.<br>Lütfen motoru elle yükleyin.</h2>
+        <button id="loadEngineBtn">MOTORU SEÇ</button>
+        <input type="file" id="engineFileInput" accept=".js,application/javascript,text/javascript">
+    </div>
+
+    <script src="ULTIMATE%20METEOR%20%E2%80%94%20HARDCORE%20ENGINE%20EDITION_files/hardcore_xjUj.js" onerror="window.__engineFailed = true; showEngineMissing();"></script>
+    <script>
+    // =========================================================
+    // HESAP — Supabase tabanlı e-posta ile giriş (magic link)
+    // Motor yüklenmeden önce de çalışır, oyundan bağımsızdır.
+    // =========================================================
+    (function () {
+        const SUPABASE_URL = 'https://myyemzvwkllmcrxikynn.supabase.co';
+        const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im15eWVtenZ3a2xsbWNyeGlreW5uIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODY5MDY3MzgsImV4cCI6MjEwMjQ4MjczOH0.X6JHrTidsIs2oVwTuHKEHkzSpetnu7yg4-6KRxDGFIc';
+        const SESSION_KEY = 'ultimateMeteorSupabaseSession';
+
+        const accountBtn = document.getElementById('accountBtn');
+        const accountModal = document.getElementById('accountModal');
+        const accountCloseBtn = document.getElementById('accountCloseBtn');
+        const accountEmailInput = document.getElementById('accountEmailInput');
+        const accountSendBtn = document.getElementById('accountSendBtn');
+        const accountMsg = document.getElementById('accountMsg');
+        const accountLoggedOutView = document.getElementById('accountLoggedOutView');
+        const accountLoggedInView = document.getElementById('accountLoggedInView');
+        const accountEmailDisplay = document.getElementById('accountEmailDisplay');
+        const accountLogoutBtn = document.getElementById('accountLogoutBtn');
+
+        function readSession() {
+            try {
+                const raw = localStorage.getItem(SESSION_KEY);
+                return raw ? JSON.parse(raw) : null;
+            } catch (e) { return null; }
+        }
+        function writeSession(session) {
+            try { localStorage.setItem(SESSION_KEY, JSON.stringify(session)); }
+            catch (e) { console.warn('Oturum kaydedilemedi:', e); }
+        }
+        function clearSession() {
+            localStorage.removeItem(SESSION_KEY);
+        }
+
+        function setMsg(text, type) {
+            accountMsg.textContent = text || '';
+            accountMsg.className = type || '';
+        }
+
+        function updateAccountUI() {
+            const session = readSession();
+            if (session && session.email) {
+                accountBtn.classList.add('logged-in');
+                accountLoggedOutView.style.display = 'none';
+                accountLoggedInView.style.display = 'block';
+                accountEmailDisplay.textContent = session.email;
+            } else {
+                accountBtn.classList.remove('logged-in');
+                accountLoggedOutView.style.display = 'block';
+                accountLoggedInView.style.display = 'none';
+            }
+        }
+
+        function openModal() {
+            setMsg('', '');
+            accountModal.classList.add('open');
+            refreshAccountBtnVisibility();
+            const session = readSession();
+            if (!session && accountEmailInput) {
+                accountEmailInput.focus();
+            }
+        }
+        function closeModal() {
+            accountModal.classList.remove('open');
+            refreshAccountBtnVisibility();
+        }
+
+        // Buton sadece ana menü açıkken ve başka hiçbir alt menü
+        // (ayarlar, duraklatma, hesap modalı, motor-bulunamadı ekranı)
+        // açık değilken görünür olmalı.
+        function isAccountBtnAllowed() {
+            const menuEl = document.getElementById('menu');
+            const pauseMenuEl = document.getElementById('pauseMenu');
+            const settingsPanelEl = document.getElementById('settingsPanel');
+            const engineMissingEl = document.getElementById('engineMissingOverlay');
+            if (accountModal.classList.contains('open')) return false;
+            if (settingsPanelEl && settingsPanelEl.classList.contains('open')) return false;
+            if (pauseMenuEl && pauseMenuEl.classList.contains('open')) return false;
+            if (engineMissingEl && engineMissingEl.style.display === 'flex') return false;
+            if (!menuEl || menuEl.style.display === 'none') return false;
+            return true;
+        }
+        function refreshAccountBtnVisibility() {
+            accountBtn.style.display = isAccountBtnAllowed() ? 'flex' : 'none';
+        }
+        window.refreshAccountBtnVisibility = refreshAccountBtnVisibility;
+
+        const accountVisibilityObserver = new MutationObserver(refreshAccountBtnVisibility);
+        ['menu', 'pauseMenu', 'settingsPanel', 'engineMissingOverlay'].forEach((id) => {
+            const el = document.getElementById(id);
+            if (el) accountVisibilityObserver.observe(el, { attributes: true, attributeFilter: ['style', 'class'] });
+        });
+
+        accountBtn.addEventListener('click', openModal);
+        accountCloseBtn.addEventListener('click', closeModal);
+        accountModal.addEventListener('click', (e) => {
+            if (e.target === accountModal) closeModal();
+        });
+
+        accountSendBtn.addEventListener('click', async () => {
+            const email = (accountEmailInput.value || '').trim();
+            if (!email || !email.includes('@')) {
+                setMsg('Lütfen geçerli bir e-posta adresi gir.', 'error');
+                return;
+            }
+            accountSendBtn.disabled = true;
+            accountSendBtn.textContent = 'Gönderiliyor...';
+            setMsg('', '');
+            try {
+                const res = await fetch(`${SUPABASE_URL}/auth/v1/otp`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'apikey': SUPABASE_ANON_KEY,
+                        'Authorization': `Bearer ${SUPABASE_ANON_KEY}`
+                    },
+                    body: JSON.stringify({
+                        email,
+                        create_user: true,
+                        options: { emailRedirectTo: window.location.href.split('#')[0] }
+                    })
+                });
+                if (!res.ok) {
+                    let detail = '';
+                    try { detail = (await res.json()).msg || ''; } catch (e) {}
+                    throw new Error(detail || `İstek başarısız (${res.status})`);
+                }
+                setMsg('Giriş bağlantısı e-postana gönderildi. Gelen kutunu kontrol et.', 'success');
+            } catch (err) {
+                setMsg('Gönderilemedi: ' + err.message, 'error');
+            } finally {
+                accountSendBtn.disabled = false;
+                accountSendBtn.textContent = 'Giriş Bağlantısı Gönder';
+            }
+        });
+
+        accountLogoutBtn.addEventListener('click', () => {
+            clearSession();
+            updateAccountUI();
+            setMsg('Çıkış yapıldı.', 'success');
+        });
+
+        // Kullanıcı e-postadaki giriş bağlantısına tıklayıp geri döndüğünde
+        // Supabase, access_token'ı URL hash'i içinde geri gönderir.
+        async function handleAuthRedirect() {
+            const hash = window.location.hash;
+            if (!hash || hash.indexOf('access_token=') === -1) return;
+            const params = new URLSearchParams(hash.slice(1));
+            const accessToken = params.get('access_token');
+            if (!accessToken) return;
+            try {
+                const res = await fetch(`${SUPABASE_URL}/auth/v1/user`, {
+                    headers: {
+                        'apikey': SUPABASE_ANON_KEY,
+                        'Authorization': `Bearer ${accessToken}`
+                    }
+                });
+                if (res.ok) {
+                    const user = await res.json();
+                    writeSession({ email: user.email, access_token: accessToken });
+                    setMsg('Giriş başarılı!', 'success');
+                }
+            } catch (e) {
+                console.warn('Oturum doğrulanamadı:', e);
+            } finally {
+                history.replaceState(null, '', window.location.pathname + window.location.search);
+            }
+        }
+
+        handleAuthRedirect().then(() => {
+            updateAccountUI();
+            refreshAccountBtnVisibility();
+        });
+    })();
+
+    // =========================================================
+    // MOTOR YÜKLEME KONTROLÜ
+    // hardcore.js dosyası bulunamazsa ya da bozuksa kullanıcıya
+    // manuel yükleme imkanı sunuyoruz.
+    // =========================================================
+    function showEngineMissing() {
+        document.getElementById('engineMissingOverlay').style.display = 'flex';
+    }
+    function hideEngineMissing() {
+        document.getElementById('engineMissingOverlay').style.display = 'none';
+    }
+
+    document.getElementById('loadEngineBtn').addEventListener('click', () => {
+        document.getElementById('engineFileInput').click();
+    });
+
+    document.getElementById('engineFileInput').addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+            try {
+                const code = ev.target.result;
+                const script = document.createElement('script');
+                script.textContent = code;
+                document.head.appendChild(script);
+                if (typeof Hardcore !== 'undefined') {
+                    hideEngineMissing();
+                    initGame();
+                } else {
+                    alert('Seçilen dosya geçerli bir Hardcore Engine dosyası gibi görünmüyor.');
+                }
+            } catch (err) {
+                alert('Motor yüklenirken bir hata oluştu: ' + err.message);
+            }
+        };
+        reader.onerror = () => alert('Dosya okunamadı.');
+        reader.readAsText(file);
+    });
+
+    window.addEventListener('load', () => {
+        if (typeof Hardcore === 'undefined') {
+            showEngineMissing();
+        } else {
+            initGame();
+        }
+    });
+
+    // =========================================================
+    // AYARLAR — motor yüklenmeden önce de çalışır
+    // =========================================================
+    let graphicsMode = 'Remastered'; // 'Remastered' | 'Classic'
+    let particlesEnabled = true;
+    let volume = 70;
+
+    const settingsBtn = document.getElementById('settingsBtn');
+    const settingsPanel = document.getElementById('settingsPanel');
+    const graphicsLabel = document.getElementById('graphicsLabel');
+    const particlesLabel = document.getElementById('particlesLabel');
+    const volumeLabel = document.getElementById('volumeLabel');
+
+    settingsBtn.addEventListener('click', () => settingsPanel.classList.toggle('open'));
+
+    document.getElementById('graphicsToggle').addEventListener('click', () => {
+        graphicsMode = graphicsMode === 'Remastered' ? 'Classic' : 'Remastered';
+        updateSettingsUI();
+    });
+    document.getElementById('particlesToggle').addEventListener('click', () => {
+        particlesEnabled = !particlesEnabled;
+        updateSettingsUI();
+    });
+    document.getElementById('volumeSlider').addEventListener('input', (e) => {
+        volume = parseInt(e.target.value, 10);
+        updateSettingsUI();
+    });
+
+    // ---- Kullanıcının kendi yazı tipini yükleyip uygulaması ----
+    let customFontName = null;
+    const fontLabel = document.getElementById('fontLabel');
+    const fontFileInput = document.getElementById('fontFileInput');
+
+    document.getElementById('fontToggle').addEventListener('click', () => fontFileInput.click());
+
+    fontFileInput.addEventListener('change', async (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        fontLabel.textContent = 'Yazı Tipi: Yükleniyor...';
+        try {
+            const buffer = await file.arrayBuffer();
+            const fontName = 'KullaniciYaziTipi';
+            const face = new FontFace(fontName, buffer);
+            await face.load();
+            document.fonts.add(face);
+            customFontName = file.name.replace(/\.[^/.]+$/, '');
+            document.body.style.fontFamily = `"${fontName}", Arial, sans-serif`;
+            fontLabel.textContent = 'Yazı Tipi: ' + customFontName;
+        } catch (err) {
+            fontLabel.textContent = 'Yazı Tipi: Varsayılan';
+            alert('Bu dosya geçerli bir yazı tipi olarak yüklenemedi: ' + err.message);
+        }
+    });
+
+    function updateSettingsUI() {
+        graphicsLabel.textContent = 'Grafik Tipi: ' + (graphicsMode === 'Remastered' ? 'Remastered' : 'Klasik');
+        particlesLabel.textContent = 'Partikül Efektleri: ' + (particlesEnabled ? 'Açık' : 'Kapalı');
+        volumeLabel.textContent = 'Ses: ' + volume + '%';
+    }
+    updateSettingsUI();
+
+    // =========================================================
+    // OYUN — Hardcore Engine üzerine yeniden inşa edildi
+    // =========================================================
+    let gameStarted = false;
+
+    function initGame() {
+        if (gameStarted) return; // motor sonradan elle yüklenirse çift başlatmayı önle
+        gameStarted = true;
+
+        const engine = Hardcore.init({ canvas: 'gameCanvas', fitMode: 'fullscreen', background: '#02030a' });
+        const { util, collide } = engine;
+
+        const menu = document.getElementById('menu');
+        const pauseBtn = document.getElementById('pauseBtn');
+        const livesDisplay = document.getElementById('lives');
+        const scoreDisplay = document.getElementById('scoreDisplay');
+        const highScoreLine = document.getElementById('highScoreLine');
+
+        // ---- Kalıcı yüksek skor ----
+        let highScore = engine.storage.load('ultimateMeteorHighScore', 0);
+        highScoreLine.textContent = 'En Yüksek Skor: ' + highScore;
+
+        // ---- Basit sentezlenmiş ses efektleri (Web Audio) ----
+        let audioCtx = null;
+        function ensureAudio() {
+            if (!audioCtx) {
+                try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { /* yok say */ }
+            }
+        }
+        function beep(freq, dur, type, vol) {
+            if (!audioCtx || volume <= 0) return;
+            const effectiveVol = (vol ?? 0.05) * (volume / 100);
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = type || 'square';
+            osc.frequency.value = freq;
+            gain.gain.value = effectiveVol;
+            osc.connect(gain).connect(audioCtx.destination);
+            osc.start();
+            gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + dur);
+            osc.stop(audioCtx.currentTime + dur);
+        }
+        function sfxShoot() { beep(880, 0.08, 'square', 0.04); }
+        function sfxExplode() { beep(120, 0.25, 'sawtooth', 0.06); }
+        function sfxHit() { beep(60, 0.3, 'triangle', 0.08); }
+
+        // ---- Dil metinleri ----
+        let language = 'English';
+        let difficulty = 'Easy';
+        const texts = {
+            English: { start: 'START GAME', easy: 'EASY', normal: 'NORMAL', hard: 'HARD', language: 'LANGUAGE: ENGLISH', lives: 'Lives: ', score: 'Score: ', pause: 'PAUSED', high: 'High Score: ' },
+            Turkish: { start: 'OYUNU BAŞLAT', easy: 'KOLAY', normal: 'NORMAL', hard: 'ZOR', language: 'DİL: TÜRKÇE', lives: 'Can: ', score: 'Skor: ', pause: 'DURAKLATILDI', high: 'En Yüksek Skor: ' }
+        };
+
+        // ---- Arka plan yıldız tarlası (motorun sistemi) ----
+        const starfield = engine.createStarfield({ count: 160, speed: 2.2, color: '#dfefff' });
+
+        // ---- Varlık grupları (motorun sistemi) ----
+        const meteors = engine.createGroup();
+        const bullets = engine.createGroup();
+
+        // ---- Gemi ----
+        const ship = { x: 0, y: 0, width: 40, height: 26, speed: 6, thrusterFlicker: 0 };
+
+        function scaleWorld() {
+            const base = Math.min(engine.canvas.width, engine.canvas.height);
+            ship.width = base * 0.11;
+            ship.height = ship.width * 0.62;
+            ship.speed = base * 0.014;
+            ship.x = engine.canvas.width / 2;
+            ship.y = engine.canvas.height * 0.55; // ekranın yarısının az altı, kontrol tuşlarıyla çakışmasın
+        }
+        scaleWorld();
+        engine.events.on('resize', scaleWorld);
+
+        let gameActive = false;
+        let lives = 3;
+        let score = 0;
+
+        // ---- Meteor üretimi (cilalı: düzensiz çokgen + kraterler) ----
+        function createMeteor() {
+            const base = Math.min(engine.canvas.width, engine.canvas.height);
+            const sizeFactors = { Easy: 0.05, Normal: 0.038, Hard: 0.026 };
+            const speedFactors = { Easy: 0.006, Normal: 0.011, Hard: 0.018 };
+            const size = base * sizeFactors[difficulty];
+            const points = util.randInt(7, 10);
+            const jagged = [];
+            for (let i = 0; i < points; i++) {
+                jagged.push(util.rand(0.75, 1.15));
+            }
+            const craters = [];
+            const craterCount = util.randInt(2, 4);
+            for (let i = 0; i < craterCount; i++) {
+                craters.push({
+                    ang: util.rand(0, Math.PI * 2),
+                    dist: util.rand(0.1, 0.55) * size,
+                    r: util.rand(0.12, 0.28) * size
+                });
+            }
+            return {
+                x: util.rand(size, engine.canvas.width - size),
+                y: -size * 2,
+                size,
+                speed: base * speedFactors[difficulty] * util.rand(0.85, 1.25),
+                angle: util.rand(0, Math.PI * 2),
+                rotSpeed: util.rand(-0.02, 0.02),
+                jagged,
+                craters,
+                tint: util.choice(['#9c7a5c', '#8a8a8a', '#a9835f'])
+            };
+        }
+
+        // ---- Çizim fonksiyonları ----
+        function drawShip(ctx) {
+            if (graphicsMode === 'Classic') {
+                // kaynak.txt'deki orijinal basit gemi çizimi
+                ctx.fillStyle = '#44AAFF';
+                ctx.beginPath();
+                ctx.moveTo(ship.x, ship.y - ship.height / 2);
+                ctx.lineTo(ship.x - ship.width / 2, ship.y + ship.height / 2);
+                ctx.lineTo(ship.x + ship.width / 2, ship.y + ship.height / 2);
+                ctx.closePath();
+                ctx.fill();
+                return;
+            }
+
+            ctx.save();
+            ctx.translate(ship.x, ship.y);
+
+            // İtki alevi
+            ship.thrusterFlicker = util.rand(0.55, 1);
+            const flameLen = ship.height * 0.9 * ship.thrusterFlicker;
+            const flameGrad = ctx.createLinearGradient(0, ship.height / 2, 0, ship.height / 2 + flameLen);
+            flameGrad.addColorStop(0, 'rgba(255,220,120,0.95)');
+            flameGrad.addColorStop(0.5, 'rgba(255,140,40,0.7)');
+            flameGrad.addColorStop(1, 'rgba(255,80,20,0)');
+            ctx.fillStyle = flameGrad;
+            ctx.beginPath();
+            ctx.moveTo(-ship.width * 0.15, ship.height / 2);
+            ctx.lineTo(ship.width * 0.15, ship.height / 2);
+            ctx.lineTo(0, ship.height / 2 + flameLen);
+            ctx.closePath();
+            ctx.fill();
+
+            // Gövde
+            const bodyGrad = ctx.createLinearGradient(0, -ship.height / 2, 0, ship.height / 2);
+            bodyGrad.addColorStop(0, '#bfe3ff');
+            bodyGrad.addColorStop(0.5, '#3f9bff');
+            bodyGrad.addColorStop(1, '#0a4fbf');
+            ctx.fillStyle = bodyGrad;
+            ctx.shadowColor = 'rgba(70,150,255,0.8)';
+            ctx.shadowBlur = 14;
+            ctx.beginPath();
+            ctx.moveTo(0, -ship.height / 2);
+            ctx.lineTo(-ship.width / 2, ship.height / 2);
+            ctx.lineTo(-ship.width * 0.18, ship.height * 0.28);
+            ctx.lineTo(ship.width * 0.18, ship.height * 0.28);
+            ctx.lineTo(ship.width / 2, ship.height / 2);
+            ctx.closePath();
+            ctx.fill();
+            ctx.shadowBlur = 0;
+
+            // Kokpit
+            ctx.fillStyle = 'rgba(255,255,255,0.85)';
+            ctx.beginPath();
+            ctx.ellipse(0, -ship.height * 0.05, ship.width * 0.11, ship.height * 0.2, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Kanat uçları
+            ctx.fillStyle = '#0d2f6b';
+            ctx.beginPath();
+            ctx.moveTo(-ship.width / 2, ship.height / 2);
+            ctx.lineTo(-ship.width * 0.62, ship.height * 0.6);
+            ctx.lineTo(-ship.width * 0.18, ship.height * 0.28);
+            ctx.closePath();
+            ctx.fill();
+            ctx.beginPath();
+            ctx.moveTo(ship.width / 2, ship.height / 2);
+            ctx.lineTo(ship.width * 0.62, ship.height * 0.6);
+            ctx.lineTo(ship.width * 0.18, ship.height * 0.28);
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.restore();
+        }
+
+        function drawMeteor(ctx, m) {
+            if (graphicsMode === 'Classic') {
+                // kaynak.txt'deki orijinal basit kırmızı daire meteor
+                ctx.fillStyle = '#FF0000';
+                ctx.beginPath();
+                ctx.arc(m.x, m.y, m.size, 0, Math.PI * 2);
+                ctx.fill();
+                return;
+            }
+
+            ctx.save();
+            ctx.translate(m.x, m.y);
+            ctx.rotate(m.angle);
+
+            const grad = ctx.createRadialGradient(-m.size * 0.3, -m.size * 0.3, m.size * 0.1, 0, 0, m.size);
+            grad.addColorStop(0, '#cbb290');
+            grad.addColorStop(0.55, m.tint);
+            grad.addColorStop(1, '#3a2c1e');
+            ctx.fillStyle = grad;
+            ctx.beginPath();
+            const n = m.jagged.length;
+            for (let i = 0; i < n; i++) {
+                const a = (Math.PI * 2 * i) / n;
+                const r = m.size * m.jagged[i];
+                const px = Math.cos(a) * r;
+                const py = Math.sin(a) * r;
+                if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+            }
+            ctx.closePath();
+            ctx.fill();
+            ctx.strokeStyle = 'rgba(0,0,0,0.35)';
+            ctx.lineWidth = Math.max(1, m.size * 0.04);
+            ctx.stroke();
+
+            ctx.fillStyle = 'rgba(0,0,0,0.35)';
+            m.craters.forEach(c => {
+                ctx.beginPath();
+                ctx.arc(Math.cos(c.ang) * c.dist, Math.sin(c.ang) * c.dist, c.r, 0, Math.PI * 2);
+                ctx.fill();
+            });
+
+            ctx.restore();
+        }
+
+        function drawBullet(ctx, b) {
+            if (graphicsMode === 'Classic') {
+                // kaynak.txt'deki orijinal basit yeşil dikdörtgen mermi
+                ctx.fillStyle = '#00FF00';
+                ctx.fillRect(b.x - 2.5, b.y, 5, 15);
+                return;
+            }
+            const grad = ctx.createLinearGradient(0, b.y, 0, b.y + 18);
+            grad.addColorStop(0, '#dfffe0');
+            grad.addColorStop(1, 'rgba(0,255,90,0.1)');
+            ctx.fillStyle = grad;
+            ctx.shadowColor = '#4dff88';
+            ctx.shadowBlur = 10;
+            ctx.fillRect(b.x - 2.5, b.y, 5, 18);
+            ctx.shadowBlur = 0;
+        }
+
+        function drawLives() { livesDisplay.textContent = texts[language].lives + '❤️'.repeat(Math.max(0, lives)); }
+        function drawScore() { scoreDisplay.textContent = texts[language].score + score; }
+
+        // ---- Girdi (motorun sistemi: basılı-tutma / tek dokunuş) ----
+        engine.input.bindHold('leftBtn', () => ship.moveLeft = true, () => ship.moveLeft = false);
+        engine.input.bindHold('rightBtn', () => ship.moveRight = true, () => ship.moveRight = false);
+        engine.input.bindTap('shootBtn', () => fireBullet());
+        engine.input.onKey('ArrowLeft', () => ship.moveLeft = true, () => ship.moveLeft = false);
+        engine.input.onKey('ArrowRight', () => ship.moveRight = true, () => ship.moveRight = false);
+        engine.input.onKey(' ', () => fireBullet(), null);
+
+        function fireBullet() {
+            if (!gameActive || engine.paused) return;
+            ensureAudio();
+            bullets.add({ x: ship.x, y: ship.y - ship.height / 2 - 10 });
+            sfxShoot();
+        }
+
+        const pauseMenu = document.getElementById('pauseMenu');
+        const pauseTitle = document.getElementById('pauseTitle');
+
+        pauseBtn.addEventListener('click', () => openPauseMenu());
+        document.getElementById('resumeBtn').addEventListener('click', () => closePauseMenu());
+        document.getElementById('mainMenuBtn').addEventListener('click', () => {
+            closePauseMenu();
+            endGame();
+        });
+
+        function openPauseMenu() {
+            if (!gameActive) return;
+            if (!engine.paused) engine.pause();
+            pauseTitle.textContent = texts[language].pause;
+            pauseMenu.classList.add('open');
+            pauseBtn.textContent = '▶';
+        }
+        function closePauseMenu() {
+            if (engine.paused) engine.resume();
+            pauseMenu.classList.remove('open');
+            pauseBtn.textContent = '⏸';
+        }
+
+        document.querySelectorAll('.diff-btn').forEach(btn => {
+            btn.addEventListener('click', function () {
+                difficulty = this.id.replace('Btn', '').charAt(0).toUpperCase() + this.id.replace('Btn', '').slice(1);
+                document.querySelectorAll('.diff-btn').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+            });
+        });
+
+        document.getElementById('language-btn').addEventListener('click', () => {
+            language = language === 'English' ? 'Turkish' : 'English';
+            updateUI();
+        });
+
+        function updateUI() {
+            const lang = texts[language];
+            document.getElementById('startBtn').textContent = lang.start;
+            document.getElementById('easyBtn').textContent = lang.easy;
+            document.getElementById('normalBtn').textContent = lang.normal;
+            document.getElementById('hardBtn').textContent = lang.hard;
+            document.getElementById('language-btn').textContent = lang.language;
+            highScoreLine.textContent = lang.high + highScore;
+            drawLives();
+            drawScore();
+        }
+
+        document.getElementById('startBtn').addEventListener('click', () => {
+            ensureAudio();
+            gameActive = true;
+            score = 0;
+            lives = 3;
+            meteors.clear();
+            bullets.clear();
+            engine.particles.clear();
+            if (engine.paused) engine.resume();
+            pauseMenu.classList.remove('open');
+            menu.style.display = 'none';
+            pauseBtn.style.display = 'block';
+            pauseBtn.textContent = '⏸';
+            document.getElementById('versionTag').style.display = 'none';
+            scaleWorld();
+            updateUI();
+        });
+
+        function endGame() {
+            gameActive = false;
+            if (engine.paused) engine.resume();
+            pauseMenu.classList.remove('open');
+            menu.style.display = 'flex';
+            pauseBtn.style.display = 'none';
+            document.getElementById('versionTag').style.display = 'block';
+            if (score > highScore) {
+                highScore = score;
+                engine.storage.save('ultimateMeteorHighScore', highScore);
+            }
+            updateUI();
+        }
+
+        const spawnRates = { Easy: 0.9, Normal: 1.6, Hard: 2.6 }; // beklenen meteor / saniye
+
+        // ---- Güncelleme döngüsü ----
+        function update(dt, timeScale) {
+            starfield.update(timeScale);
+            engine.particles.update(timeScale);
+
+            if (!gameActive) return;
+
+            if (ship.moveLeft && ship.x - ship.width / 2 > 0) ship.x -= ship.speed * timeScale;
+            if (ship.moveRight && ship.x + ship.width / 2 < engine.canvas.width) ship.x += ship.speed * timeScale;
+
+            if (Math.random() < spawnRates[difficulty] * dt) meteors.add(createMeteor());
+
+            meteors.update(dt, (m) => {
+                m.y += m.speed * timeScale;
+                m.angle += m.rotSpeed * timeScale;
+
+                if (collide.circles({ x: m.x, y: m.y, r: m.size * 0.75 }, { x: ship.x, y: ship.y, r: ship.width / 2.6 })) {
+                    m.dead = true;
+                    lives--;
+                    if (particlesEnabled) engine.particles.explode(ship.x, ship.y, { count: 16, color: '#4dc3ff', speed: 4, life: 26, size: 3 });
+                    sfxHit();
+                    drawLives();
+                    if (lives <= 0) endGame();
+                    return;
+                }
+
+                if (m.y - m.size > engine.canvas.height + 40) { m.dead = true; return; }
+
+                bullets.forEach(b => {
+                    if (!b.dead && !m.dead && collide.circleRect({ x: b.x, y: b.y + 9, r: 7 }, { x: m.x - m.size, y: m.y - m.size, width: m.size * 2, height: m.size * 2 })) {
+                        m.dead = true;
+                        b.dead = true;
+                        score += 10;
+                        if (particlesEnabled) engine.particles.explode(m.x, m.y, { count: 18, color: m.tint, speed: 5, life: 34, size: 4 });
+                        sfxExplode();
+                        drawScore();
+                    }
+                });
+            });
+
+            bullets.update(dt, (b) => {
+                b.y -= 11 * timeScale;
+                if (b.y < -20) b.dead = true;
+            });
+        }
+
+        // ---- Çizim döngüsü ----
+        function draw(ctx) {
+            if (graphicsMode === 'Remastered') starfield.draw(ctx);
+
+            if (gameActive) {
+                meteors.draw(ctx, (ctx, m) => drawMeteor(ctx, m));
+                bullets.draw(ctx, (ctx, b) => drawBullet(ctx, b));
+                drawShip(ctx);
+            }
+
+            engine.particles.draw(ctx);
+        }
+
+        updateUI();
+        engine.start({ update, draw });
+    }
+    </script>
+
+
+</body></html>
